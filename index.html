@@ -956,7 +956,7 @@
         released: "December 2026",
         size: "", // for example "92 MB"
         sha256: "", // paste the SHA-256 of the APK here
-        downloadUrl: "", // for example https://github.com/you/jarvis-android/releases/latest
+        downloadUrl: "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/download/v1.0.0/app-release.apk", 
         sourceUrl: "", // your repository, optional
         contactEmail: "", // optional
       };
@@ -981,15 +981,25 @@
         );
 
       // Download buttons stay disabled until you set downloadUrl, so you never publish a dead link
+   const isAndroid =
+        /Android/i.test(navigator.userAgent) ||
+        navigator.userAgentData?.platform === "Android";
+
       document.querySelectorAll("[data-download]").forEach(function (a) {
-        if (CONFIG.downloadUrl) {
-          a.href = CONFIG.downloadUrl;
-        } else {
+        const label = a.querySelector(".label");
+
+        if (!CONFIG.downloadUrl) {
           a.removeAttribute("href");
           a.setAttribute("aria-disabled", "true");
           a.classList.add("disabled");
-          const label = a.querySelector(".label");
           if (label) label.textContent = "Download coming soon";
+        } else if (!isAndroid) {
+          a.removeAttribute("href");
+          a.setAttribute("aria-disabled", "true");
+          a.classList.add("disabled");
+          if (label) label.textContent = "Android only — open on phone";
+        } else {
+          a.href = CONFIG.downloadUrl;
         }
       });
 
