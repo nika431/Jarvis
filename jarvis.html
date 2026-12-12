@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jarvis: your personal agent for Android</title>
+    <meta
+      name="description"
+      content="A private AI assistant for Android. Talk or type, and it controls music, apps, calls, texts and your screen, with a confirmation before anything risky."
+    />
+    <meta name="theme-color" content="#0b0d1a" />
+    <link
+      id="favicon"
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%238ab4f8'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #0b0d1a;
+        --panel: #12152a;
+        --card: #14182e;
+        --line: rgba(255, 255, 255, 0.09);
+        --text: #eef0ff;
+        --muted: #a8adc7;
+        --violet: #8b5cf6;
+        --blue: #3b82f6;
+        --pink: #ec4899;
+        --ok: #34d399;
+        --warn: #fbbf24;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: var(--bg);
+        font:
+          16px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        background-image:
+          radial-gradient(
+            900px 500px at 85% -5%,
+            rgba(99, 102, 241, 0.22),
+            transparent 60%
+          ),
+          radial-gradient(
+            700px 400px at -10% 20%,
+            rgba(236, 72, 153, 0.12),
+            transparent 60%
+          );
+        background-repeat: no-repeat;
+      }
+      a {
+        color: #9db8ff;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.15;
+        margin: 0;
+      }
+      h2 {
+        font-size: clamp(1.6rem, 3vw, 2.1rem);
+        margin-bottom: 10px;
+      }
+      h3 {
+        font-size: 1.05rem;
+        margin-bottom: 6px;
+      }
+      p {
+        margin: 0 0 12px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      section {
+        padding: 64px 0;
+      }
+
+      /* top bar */
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        color: var(--text);
+      }
+      .logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #8ab4f8;
+        color: #062e6f;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+      }
+      .nav-links {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+      }
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.95rem;
+      }
+      .nav-links a:hover {
+        color: var(--text);
+      }
+      @media (max-width: 720px) {
+        .nav-links .hide-sm {
+          display: none;
+        }
+      }
+
+      /* buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 22px;
+        border-radius: 999px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+      .btn-primary {
+        background: linear-gradient(90deg, var(--violet), var(--blue));
+        color: #fff;
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: var(--line);
+        color: var(--text);
+      }
+      .btn-blue {
+        background: #1a8cf0;
+        color: #fff;
+        width: 100%;
+        padding: 16px 22px;
+        border-radius: 14px;
+        font-size: 1.05rem;
+      }
+      .btn.disabled {
+        opacity: 0.55;
+        pointer-events: none;
+      }
+
+      /* hero */
+      .hero {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 32px;
+        align-items: center;
+        padding: 36px 0 56px;
+      }
+      @media (max-width: 860px) {
+        .hero {
+          grid-template-columns: 1fr;
+          text-align: left;
+        }
+        .orb-wrap {
+          order: -1;
+        }
+      }
+      .pill {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        background: rgba(139, 92, 246, 0.14);
+        border: 1px solid rgba(139, 92, 246, 0.35);
+        color: #cdbdff;
+        margin-bottom: 18px;
+      }
+      h1 {
+        font-size: clamp(2.4rem, 6vw, 4rem);
+        letter-spacing: -0.02em;
+      }
+      .grad {
+        background: linear-gradient(90deg, #a78bfa, #f472b6, #60a5fa);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .lead {
+        font-size: 1.15rem;
+        color: var(--muted);
+        max-width: 34em;
+        margin: 18px 0 26px;
+      }
+      .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .chips li::before {
+        content: "";
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ok);
+        margin-right: 8px;
+      }
+
+      .orb-wrap {
+        display: grid;
+        place-items: center;
+      }
+      .orb {
+        position: relative;
+        width: min(360px, 78vw);
+        aspect-ratio: 1;
+        border-radius: 50%;
+      }
+      .orb::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 0deg,
+          #7c3aed,
+          #3b82f6,
+          #22d3ee,
+          #f43f5e,
+          #7c3aed
+        );
+        -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%);
+        mask: radial-gradient(circle, transparent 60%, #000 62%);
+        filter: drop-shadow(0 0 28px rgba(99, 102, 241, 0.75));
+        animation: spin 9s linear infinite;
+      }
+      .orb::after {
+        content: "";
+        position: absolute;
+        inset: 12%;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(99, 102, 241, 0.18),
+          transparent 65%
+        );
+        animation: breathe 4s ease-in-out infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes breathe {
+        50% {
+          transform: scale(1.08);
+          opacity: 0.7;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .orb::before,
+        .orb::after {
+          animation: none;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      /* cards */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+        margin-top: 26px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px;
+      }
+      .card p {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.72rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+        background: rgba(52, 211, 153, 0.12);
+        color: var(--ok);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+      }
+      .tag.warn {
+        background: rgba(251, 191, 36, 0.1);
+        color: var(--warn);
+        border-color: rgba(251, 191, 36, 0.3);
+      }
+
+      .band {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0)
+        );
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+      .limits li {
+        margin: 6px 0;
+        color: var(--muted);
+      }
+      .limits {
+        padding-left: 20px;
+        margin: 14px 0 0;
+      }
+
+      /* download card */
+      .dl {
+        max-width: 560px;
+        margin: 26px auto 0;
+        background: #1a2243;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 26px;
+      }
+      .dl-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .dl-name {
+        font-weight: 800;
+        font-size: 1.3rem;
+        letter-spacing: 0.02em;
+      }
+      .badge {
+        font-size: 0.75rem;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(52, 211, 153, 0.15);
+        color: var(--ok);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+      }
+      .facts {
+        list-style: none;
+        padding: 0;
+        margin: 18px 0 0;
+        display: grid;
+        gap: 8px;
+        font-size: 0.92rem;
+      }
+      .facts li {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+      }
+      .facts span:first-child {
+        color: var(--muted);
+      }
+      .hash {
+        word-break: break-all;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.8rem;
+        text-align: right;
+      }
+      .copy {
+        margin-top: 10px;
+        background: none;
+        border: 1px solid var(--line);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      code {
+        background: rgba(255, 255, 255, 0.07);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 0.88em;
+      }
+      .small {
+        font-size: 0.85rem;
+      }
+
+      /* steps & faq */
+      ol.steps {
+        counter-reset: s;
+        list-style: none;
+        padding: 0;
+        margin: 26px 0 0;
+        display: grid;
+        gap: 12px;
+      }
+      ol.steps li {
+        counter-increment: s;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 18px 16px 62px;
+        position: relative;
+      }
+      ol.steps li::before {
+        content: counter(s);
+        position: absolute;
+        left: 16px;
+        top: 14px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--violet), var(--blue));
+      }
+      ol.steps p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      details {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 10px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        margin: 10px 0 0;
+        color: var(--muted);
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 34px 0 50px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      footer p {
+        max-width: 70em;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="#top"
+          ><span class="logo logo-letter" aria-hidden="true">J</span
+          ><span class="app">Jarvis</span></a
+        >
+        <div class="nav-links">
+          <a class="hide-sm" href="#features">Features</a>
+          <a class="hide-sm" href="#safety">Safety</a>
+          <a class="hide-sm" href="#install">Install</a>
+          <a class="hide-sm" href="#faq">FAQ</a>
+          <a class="btn btn-ghost" href="#download">Download</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <div class="wrap hero">
+        <div>
+          <span class="pill">Personal AI assistant for Android</span>
+          <h1>Your personal<br /><span class="grad">agent</span></h1>
+          <p class="lead">
+            <span class="app">Jarvis</span> lives on your phone. Talk or type,
+            in English or Georgian, and it plays music, opens apps, sets timers,
+            reads your calendar, texts and calls for you, and works through
+            multi-step tasks on your screen. It asks before anything risky.
+          </p>
+          <div class="cta">
+            <a class="btn btn-primary" href="#install">Get started &rarr;</a>
+            <a class="btn btn-ghost" href="#download">Download for Android</a>
+          </div>
+          <ul class="chips">
+            <li>Android 11 or newer</li>
+            <li>"Hey <span class="app">Jarvis</span>" runs on your phone</li>
+            <li>You confirm every call, text and message</li>
+            <li>You bring your own Gemini key</li>
+          </ul>
+        </div>
+        <div class="orb-wrap">
+          <div class="orb" role="img" aria-label="A glowing ring"></div>
+        </div>
+      </div>
+
+      <section id="features" class="band">
+        <div class="wrap">
+          <h2>What it can do</h2>
+          <p class="muted">
+            Every ability has its own switch in Settings. A switch that is off
+            is invisible to the AI, not just blocked.
+          </p>
+          <div class="grid">
+            <article class="card">
+              <h3>Talk to it, hands free</h3>
+              <p>
+                Say "Hey <span class="app">Jarvis</span>" and keep talking. It
+                listens again after each answer, and you can interrupt it or say
+                "off" to end the conversation.
+              </p>
+            </article>
+            <article class="card">
+              <h3>English and Georgian</h3>
+              <p>
+                Understands both, even mixed in one sentence, and the interface
+                is available in Georgian too.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Music, apps and basics</h3>
+              <p>
+                Pause, skip and play music; open apps; set timers and alarms;
+                flashlight, volume and navigation. Simple commands run on the
+                phone, even offline.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Calls and texts</h3>
+              <p>
+                "Text mom I'm late." It shows you the exact name, number and
+                message, and sends only after you confirm.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Replies to messages</h3>
+              <p>
+                Reads message notifications aloud and drafts a reply for the
+                chat apps that offer a Reply button. Instagram messages work by
+                operating the app.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Calendar and dates</h3>
+              <p>
+                "What day is 6 November?" "What's on tomorrow?" It never guesses
+                weekdays: it calculates them.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Ask about your screen</h3>
+              <p>
+                "What's on my screen?" "Translate this." It reads the screen on
+                request and skips banking and password apps.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Screen agent</h3>
+              <p>
+                Multi-step tasks like "open YouTube and find the newest video
+                from a channel". It stops before any button that looks like
+                send, pay, buy or delete.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Home-screen widget</h3>
+              <p>
+                Tap the widget and type or speak straight away. Handy when you
+                don't want the wake word listening and want to save battery.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="safety">
+        <div class="wrap">
+          <h2>Built to be careful</h2>
+          <p class="muted">
+            No assistant that can text and call for you should be trusted
+            blindly. These are the rules built into the code:
+          </p>
+          <div class="grid">
+            <article class="card">
+              <span class="tag">Confirmation</span>
+              <h3>You decide</h3>
+              <p>
+                Calls, texts, message replies, Instagram messages and closing
+                apps wait for your tap or spoken "send". A draft works once and
+                cancels itself after a minute.
+              </p>
+            </article>
+            <article class="card">
+              <span class="tag">Firewall</span>
+              <h3>Switches are real</h3>
+              <p>
+                If an ability is off, the AI is never told it exists, and the
+                code refuses it a second time when it runs.
+              </p>
+            </article>
+            <article class="card">
+              <span class="tag">Hidden text</span>
+              <h3>Messages can't give orders</h3>
+              <p>
+                After reading text written by someone else (a message, a
+                calendar event, a web page, the screen), actions that run
+                without a confirmation are blocked for that turn.
+              </p>
+            </article>
+            <article class="card">
+              <span class="tag">Limits</span>
+              <h3>The screen agent is fenced in</h3>
+              <p>
+                No typing in password or card fields, no banking, payment,
+                password or Settings apps, a step limit, a time limit and a Stop
+                button.
+              </p>
+            </article>
+            <article class="card">
+              <span class="tag">Privacy</span>
+              <h3>No server of ours</h3>
+              <p>
+                There is no account and no backend. Logs are off by default, and
+                cloud backups are disabled.
+              </p>
+            </article>
+          </div>
+          <h3 style="margin-top: 34px">
+            What it cannot do, and what you should know
+          </h3>
+          <ul class="limits">
+            <li>
+              <strong>It cannot call emergency numbers.</strong> Android does
+              not allow other apps to. Never rely on it in an emergency.
+            </li>
+            <li>
+              It can misunderstand you or make mistakes. Read every confirmation
+              card.
+            </li>
+            <li>
+              Opening apps, timers, music control, the flashlight and saving
+              notes run without a confirmation card.
+            </li>
+            <li>
+              Sending Instagram messages works by operating the Instagram app.
+              That may break when Instagram changes, and automating it may go
+              against Meta's terms.
+            </li>
+            <li>
+              The assistant needs internet for questions and multi-step tasks.
+              Only the wake word and simple commands work offline.
+            </li>
+            <li>
+              It is not available on Google Play, so you install it yourself
+              (see below).
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="download" class="band">
+        <div class="wrap">
+          <h2 style="text-align: center">Download</h2>
+          <p class="muted" style="text-align: center">Free. Android only.</p>
+          <div class="dl">
+            <div class="dl-head">
+              <span class="dl-name app">Jarvis</span
+              ><span class="badge">Android app</span>
+            </div>
+            <p class="muted" style="margin: 0 0 18px">
+              Your personal AI assistant, with you wherever you go.
+            </p>
+            <a class="btn btn-blue" data-download href="#"
+              ><span class="label"
+                >Download <span class="app">Jarvis</span> for Android</span
+              ></a
+            >
+            <ul class="facts">
+              <li><span>Version</span><span id="f-version"></span></li>
+              <li><span>Released</span><span id="f-released"></span></li>
+              <li><span>Size</span><span id="f-size"></span></li>
+              <li><span>Requires</span><span>Android 11 or newer</span></li>
+              <li><span>SHA-256</span><span class="hash" id="f-sha"></span></li>
+            </ul>
+            <button class="copy" id="copy-sha" type="button" hidden>
+              Copy checksum
+            </button>
+            <p class="small muted" style="margin: 16px 0 0">
+              To check your download on Windows, run
+              <code>certutil -hashfile file.apk SHA256</code> and compare the
+              result with the checksum above. If it differs, don't install it.
+            </p>
+            <p class="small muted" style="margin: 10px 0 0">
+              <a href="#install">Installation guide</a> &middot;
+              <a id="source-link" href="#" hidden>Source code</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="install">
+        <div class="wrap">
+          <h2>Install it in a few minutes</h2>
+          <p class="muted">
+            Because it is not on Google Play, Android will ask you to confirm a
+            few things. That is normal, and each step below is yours to approve.
+          </p>
+          <ol class="steps">
+            <li>
+              <h3>Download the file</h3>
+              <p>Open this page on your phone and tap the download button.</p>
+            </li>
+            <li>
+              <h3>Allow the install</h3>
+              <p>
+                Android asks whether your browser may "install unknown apps".
+                Allow it for this one install, and switch it off again
+                afterwards.
+              </p>
+            </li>
+            <li>
+              <h3>Check Play Protect</h3>
+              <p>
+                Google Play Protect may warn you about an unrecognized app. That
+                is expected for apps outside the Play Store. Compare the SHA-256
+                checksum first, then choose to install.
+              </p>
+            </li>
+            <li>
+              <h3>Add your own Gemini key</h3>
+              <p>
+                In Settings, paste a key from Google AI Studio. It is stored on
+                your phone and used only to talk to Google's Gemini.
+              </p>
+            </li>
+            <li>
+              <h3>Switch on only what you want</h3>
+              <p>
+                Each ability has its own switch, and Android asks for each
+                permission when you turn it on.
+              </p>
+            </li>
+            <li>
+              <h3>Allow the special permissions you need</h3>
+              <p>
+                Accessibility (Instagram, closing apps, screen tasks),
+                Notification access (music and message replies) and Display over
+                other apps (the floating panel). Android may say "Restricted
+                setting": open Settings &rarr; Apps &rarr; this app &rarr; the
+                menu &rarr; <em>Allow restricted settings</em>, then try again.
+              </p>
+            </li>
+            <li>
+              <h3>Optional: battery and wake word</h3>
+              <p>
+                Set the app's battery to Unrestricted for "Hey
+                <span class="app">Jarvis</span>" in the background. Choose when
+                it may listen: always, only when charging or on Bluetooth, or
+                "smart".
+              </p>
+            </li>
+            <li>
+              <h3>Add the widget</h3>
+              <p>
+                Long-press your home screen, open Widgets and drag the quick-ask
+                widget out.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="privacy" class="band">
+        <div class="wrap">
+          <h2>What leaves your phone</h2>
+          <p class="muted">
+            Everything goes to Google's Gemini with your own key. Nothing goes
+            to us, because there is no server.
+          </p>
+          <div class="grid">
+            <article class="card">
+              <span class="tag">Always</span>
+              <h3>Your commands</h3>
+              <p>
+                Your voice recordings (to turn them into text), your chat
+                messages, and your saved notes with every request.
+              </p>
+            </article>
+            <article class="card">
+              <span class="tag warn">Only when you ask</span>
+              <h3>Things you point it at</h3>
+              <p>
+                Message text, calendar events, search questions and screenshots,
+                when a command needs them.
+              </p>
+            </article>
+            <article class="card">
+              <span class="tag">Stays on the phone</span>
+              <h3>The wake word</h3>
+              <p>
+                "Hey <span class="app">Jarvis</span>" is detected on your phone.
+                It sends no audio anywhere until it hears you.
+              </p>
+            </article>
+            <article class="card">
+              <span class="tag warn">Free keys</span>
+              <h3>Google may use your data</h3>
+              <p>
+                On Google's free Gemini tier, the data you send may be used to
+                improve Google's products. The paid tier doesn't do that. Check
+                Google's current terms.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="wrap">
+          <h2>Questions</h2>
+          <details>
+            <summary>Is it free?</summary>
+            <p>
+              The app is free. You need a Gemini key, which has a free tier with
+              limits. Heavy use may hit those limits.
+            </p>
+          </details>
+          <details>
+            <summary>Why isn't it on Google Play?</summary>
+            <p>
+              An app that reads your screen, texts and calls on your behalf, and
+              operates other apps is unlikely to fit Google Play's policies on
+              Accessibility and SMS. That is my reading, not a ruling from
+              Google.
+            </p>
+          </details>
+          <details>
+            <summary>Why does it need Accessibility?</summary>
+            <p>
+              It is how the app taps and reads other apps, for Instagram
+              messages, closing apps, screenshots and screen tasks. While it is
+              switched on, the app can see the screen of any app. It looks only
+              when you ask, and skips banking and password apps.
+            </p>
+          </details>
+          <details>
+            <summary>Can it send a message without asking me?</summary>
+            <p>
+              Texts, calls, message replies, Instagram messages and closing apps
+              always show you what will happen and wait for you. Things like
+              opening an app or starting a timer happen straight away.
+            </p>
+          </details>
+          <details>
+            <summary>Does it work offline?</summary>
+            <p>
+              The wake word and simple commands (pause music, flashlight,
+              volume, timers, time, date, battery, opening apps) work offline.
+              Questions and multi-step tasks need internet.
+            </p>
+          </details>
+          <details>
+            <summary>Does it use much battery?</summary>
+            <p>
+              Listening for the wake word all day costs battery. Pick "smart" or
+              "charging and Bluetooth only" in Settings, or skip the wake word
+              and use the widget.
+            </p>
+          </details>
+          <details>
+            <summary>Will it restart after I reboot my phone?</summary>
+            <p>
+              You will probably need to open the app once after a restart,
+              because Android does not let a microphone service start by itself.
+            </p>
+          </details>
+          <details>
+            <summary>How do I remove it?</summary>
+            <p>
+              Switch off its Accessibility and Notification access in Android
+              Settings, then uninstall it like any app. Its notes and settings
+              are deleted with it.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>
+          <strong><span class="app">Jarvis</span></strong> is an independent
+          personal project. It is not affiliated with, endorsed by or sponsored
+          by Google, Meta, Marvel or any other company, and all names belong to
+          their owners. It is provided as is, without warranty, and it can make
+          mistakes. Do not rely on it in an emergency: call your local emergency
+          number yourself (112 in Georgia).
+        </p>
+        <p>
+          You are responsible for your own Gemini key and for following the
+          terms of Google and of any app you use it with.
+        </p>
+        <p>
+          &copy; <span id="year"></span>
+          <span class="app">Jarvis</span> &middot;
+          <a id="contact" href="#" hidden>Contact</a>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      // ---- Edit these before you publish ----
+      const CONFIG = {
+        appName: "Jarvis",
+        version: "1.0.0",
+        released: "December 2026",
+        size: "", // for example "92 MB"
+        sha256: "", // paste the SHA-256 of the APK here
+        downloadUrl: "", // for example https://github.com/you/jarvis-android/releases/latest
+        sourceUrl: "", // your repository, optional
+        contactEmail: "", // optional
+      };
+      // ---------------------------------------
+
+      const name = CONFIG.appName.trim() || "Jarvis";
+      document.querySelectorAll(".app").forEach(function (el) {
+        el.textContent = name;
+      });
+      const letter = name.charAt(0).toUpperCase();
+      document.querySelectorAll(".logo-letter").forEach(function (el) {
+        el.textContent = letter;
+      });
+      document.title = name + ": your personal agent for Android";
+      document.getElementById("favicon").href =
+        "data:image/svg+xml," +
+        encodeURIComponent(
+          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='#8ab4f8'/>" +
+            "<text x='32' y='44' font-size='34' text-anchor='middle' font-family='Arial' font-weight='700' fill='#062e6f'>" +
+            letter +
+            "</text></svg>",
+        );
+
+      // Download buttons stay disabled until you set downloadUrl, so you never publish a dead link
+      document.querySelectorAll("[data-download]").forEach(function (a) {
+        if (CONFIG.downloadUrl) {
+          a.href = CONFIG.downloadUrl;
+        } else {
+          a.removeAttribute("href");
+          a.setAttribute("aria-disabled", "true");
+          a.classList.add("disabled");
+          const label = a.querySelector(".label");
+          if (label) label.textContent = "Download coming soon";
+        }
+      });
+
+      function fact(id, value) {
+        const el = document.getElementById(id);
+        if (value) el.textContent = value;
+        else el.closest("li").remove();
+      }
+      fact("f-version", CONFIG.version);
+      fact("f-released", CONFIG.released);
+      fact("f-size", CONFIG.size);
+      fact("f-sha", CONFIG.sha256);
+
+      const copyBtn = document.getElementById("copy-sha");
+      if (CONFIG.sha256) {
+        copyBtn.hidden = false;
+        copyBtn.addEventListener("click", function () {
+          const done = function () {
+            copyBtn.textContent = "Copied";
+            setTimeout(function () {
+              copyBtn.textContent = "Copy checksum";
+            }, 1800);
+          };
+          if (navigator.clipboard)
+            navigator.clipboard.writeText(CONFIG.sha256).then(done);
+        });
+      }
+
+      const src = document.getElementById("source-link");
+      if (CONFIG.sourceUrl) {
+        src.href = CONFIG.sourceUrl;
+        src.hidden = false;
+      }
+      const contact = document.getElementById("contact");
+      if (CONFIG.contactEmail) {
+        contact.href = "mailto:" + CONFIG.contactEmail;
+        contact.hidden = false;
+      }
+      document.getElementById("year").textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>
