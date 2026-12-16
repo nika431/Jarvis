@@ -747,23 +747,24 @@
           </p>
           <ol class="steps">
             <li>
-              <h3>Download the file</h3>
-              <p>Open this page on your phone and tap the download button.</p>
-            </li>
-            <li>
-              <h3>Allow the install</h3>
+              <h3>Open Play Protect Settings</h3>
               <p>
-                Android asks whether your browser may "install unknown apps".
-                Allow it for this one install, and switch it off again
-                afterwards.
+                in play store select Play Protect, and tap the gear icon
+                (Settings) in the top-right. Verification: You see the toggle
+                Scan apps with Play Protect switched ON
               </p>
             </li>
             <li>
-              <h3>Check Play Protect</h3>
+              <h3>Temporarily Turn Off App Scanning</h3>
+              <p>Toggle Scan apps with Play Protect OFF.</p>
+            </li>
+            <li>
+              <h3>Install Jarvis and Re-enable Play Protect</h3>
               <p>
-                Google Play Protect may warn you about an unrecognized app. That
-                is expected for apps outside the Play Store. Compare the SHA-256
-                checksum first, then choose to install.
+                Return to your Downloads screen, tap app-release.apk again, tap
+                Install, and once it finishes, immediately go back to Play Store
+                > Play Protect > Settings and turn Scan apps with Play Protect
+                back ON.
               </p>
             </li>
             <li>
@@ -956,7 +957,8 @@
         released: "December 2026",
         size: "", // for example "92 MB"
         sha256: "", // paste the SHA-256 of the APK here
-        downloadUrl: "https://github.com/nika431/Jarvis/releases/download/v1.0.0/app-release.apk", 
+        downloadUrl:
+          "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/download/v1.0.0/app-release.apk",
         sourceUrl: "", // your repository, optional
         contactEmail: "", // optional
       };
@@ -981,7 +983,7 @@
         );
 
       // Download buttons stay disabled until you set downloadUrl, so you never publish a dead link
-   const isAndroid =
+      const isAndroid =
         /Android/i.test(navigator.userAgent) ||
         navigator.userAgentData?.platform === "Android";
 
